@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thesis Word Count</title>
+
+  <!-- Fonts: Playfair Display & Source Sans 3 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Source+Sans+3:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Design System Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#F9F8F4',       // Warm Alabaster
+            text: '#2D3A31',     // Deep Forest Green
+            primary: '#8C9A84',  // Sage Green
+            secondary: '#DCCFC2',// Soft Clay / Mushroom
+            border: '#E6E2DA',   // Stone
+            accent: '#C27B66',   // Terracotta
+            white: '#FFFFFF',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'serif'],
+            sans: ['"Source Sans 3"', 'sans-serif'],
+          },
+          borderRadius: {
+            '4xl': '2rem',
+            '5xl': '2.5rem',
+          },
+          transitionDuration: {
+            '400': '400ms',
+            '600': '600ms',
+            '800': '800ms',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Mandatory Noise Texture */
+    .bg-noise {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.035;
+      /* Slightly adjusted for visibility */
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Custom Scrollbar for Textareas */
+    textarea::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    textarea::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    textarea::-webkit-scrollbar-thumb {
+      background-color: #DCCFC2;
+      border-radius: 20px;
+    }
+
+    textarea::-webkit-scrollbar-thumb:hover {
+      background-color: #8C9A84;
+    }
+
+    /* Smooth Fade In Animation */
+    @keyframes gentleFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-enter {
+      animation: gentleFadeUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    .delay-100 {
+      animation-delay: 100ms;
+    }
+
+    .delay-200 {
+      animation-delay: 200ms;
+    }
+
+    .delay-300 {
+      animation-delay: 300ms;
+    }
+  </style>
+</head>
+
+<body
+  class="bg-bg text-text font-sans antialiased selection:bg-primary selection:text-white min-h-screen relative overflow-x-hidden">
+
+  <!-- Noise Texture Overlay -->
+  <div class="bg-noise"></div>
+
+  <!-- Background Ambient Shapes (Organic) -->
+  <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+    <div class="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-primary/5 rounded-full blur-[100px]"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[60vw] h-[60vw] bg-secondary/20 rounded-full blur-[120px]"></div>
+  </div>
+
+  <main class="relative z-10 max-w-7xl mx-auto px-6 py-12 md:py-24">
+
+    <!-- Header -->
+    <header class="text-center mb-16 md:mb-24 opacity-0 animate-enter">
+      <div
+        class="inline-flex items-center justify-center gap-2 mb-6 px-4 py-1.5 rounded-full border border-primary/30 bg-white/40 backdrop-blur-sm">
+        <i data-lucide="leaf" class="w-4 h-4 text-primary"></i>
+        <span class="text-sm font-medium tracking-wide text-text/80 uppercase">Academic Tool</span>
+      </div>
+      <h1 class="font-serif text-5xl md:text-7xl font-semibold leading-[1.1] mb-6">
+        Refine your <br class="md:hidden" /> <span class="italic text-primary">thesis</span> text.
+      </h1>
+      <p class="text-lg md:text-xl text-text/60 max-w-2xl mx-auto font-light leading-relaxed">
+        Automatically strip citations and academic references to reveal the organic flow of your writing.
+      </p>
+    </header>
+
+    <!-- Stats Row (Initially Hidden/Zero) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 opacity-0 animate-enter delay-100">
+
+      <!-- Stat 1 -->
+      <div
+        class="bg-white/60 backdrop-blur-sm border border-border rounded-3xl p-6 text-center transition-transform hover:-translate-y-1 duration-500">
+        <div class="flex items-center justify-center gap-2 mb-2 text-primary">
+          <i data-lucide="file-text" class="w-5 h-5"></i>
+          <span class="text-xs font-bold uppercase tracking-widest">Original</span>
+        </div>
+        <div class="font-serif text-4xl text-text" id="originalWords">0</div>
+        <div class="text-sm text-text/50 mt-1">Wörter</div>
+      </div>
+
+      <!-- Stat 2 -->
+      <div
+        class="bg-white/60 backdrop-blur-sm border border-border rounded-3xl p-6 text-center transition-transform hover:-translate-y-1 duration-500">
+        <div class="flex items-center justify-center gap-2 mb-2 text-primary">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+          <span class="text-xs font-bold uppercase tracking-widest">Bereinigt</span>
+        </div>
+        <div class="font-serif text-4xl text-text" id="cleanedWords">0</div>
+        <div class="text-sm text-text/50 mt-1">Wörter</div>
+      </div>
+
+      <!-- Stat 3 -->
+      <div
+        class="bg-white/60 backdrop-blur-sm border border-border rounded-3xl p-6 text-center transition-transform hover:-translate-y-1 duration-500">
+        <div class="flex items-center justify-center gap-2 mb-2 text-primary">
+          <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+          <span class="text-xs font-bold uppercase tracking-widest">Fortschritt</span>
+        </div>
+        <div class="font-serif text-4xl text-text" id="finishedPercentage">0%</div>
+        <div class="text-sm text-text/50 mt-1">von 5000 Wörtern</div>
+      </div>
+
+    </div>
+
+    <!-- Main Workflow Area -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 opacity-0 animate-enter delay-200">
+
+      <!-- Input Column -->
+      <div class="flex flex-col h-full">
+        <div class="flex items-center justify-between mb-4 px-2">
+          <h2 class="font-serif text-2xl text-text">Quelltext</h2>
+          <span class="text-sm text-text/40">Fügen Sie Ihren Text ein</span>
+        </div>
+
+        <div class="relative group flex-grow">
+          <textarea id="inputText"
+            class="w-full h-[500px] bg-white border border-transparent focus:border-primary/50 rounded-3xl p-8 pb-[5rem] text-base leading-relaxed resize-none shadow-[0_10px_30px_-10px_rgba(45,58,49,0.05)] focus:ring-4 focus:ring-primary/10 transition-all duration-300 placeholder:text-text/20 focus:outline-none"
+            placeholder="Fügen Sie hier Ihren Text mit Quellenangaben ein (z.B. Schmidt; 2024; S. 20)..."></textarea>
+
+          <!-- Floating Action Button within Container -->
+          <div class="absolute bottom-6 right-6 z-20">
+            <button onclick="processText()"
+              class="flex items-center gap-3 bg-text text-white hover:bg-primary px-8 py-4 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-1 active:scale-95 transition-all duration-300 group">
+              <span class="font-bold tracking-wide text-sm uppercase">Bereinigen</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output Column -->
+      <div class="flex flex-col h-full">
+        <div class="flex items-center justify-between mb-4 px-2">
+          <h2 class="font-serif text-2xl text-text italic">Ergebnis</h2>
+          <button onclick="copyToClipboard()" id="copyBtn"
+            class="text-sm text-primary hover:text-accent transition-colors flex items-center gap-1 opacity-50 hover:opacity-100">
+            <i data-lucide="copy" class="w-3 h-3"></i> Kopieren
+          </button>
+        </div>
+
+        <div class="relative flex-grow">
+          <!-- The Output Display -->
+          <div id="outputText"
+            class="w-full h-[500px] bg-[#F2F0EB] rounded-3xl p-8 text-base leading-relaxed overflow-y-auto border border-transparent shadow-inner whitespace-pre-wrap text-text/80">
+            <span class="text-text/30 italic">Ihr bereinigter Text erscheint hier...</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-24 text-center text-text/30 text-sm">
+      <p>&copy; 2024 Academic Refiner. Designed with intention.</p>
+    </footer>
+
+  </main>
+
+  <script>
+    // Initialize Icons
+    lucide.createIcons();
+
+    function countWords(text) {
+      return text.trim().split(/\s+/).filter(word => word.length > 0).length;
+    }
+
+    function processText() {
+      const input = document.getElementById('inputText').value;
+      const outputEl = document.getElementById('outputText');
+
+      if (!input.trim()) {
+        outputEl.innerHTML = '<span class="text-accent italic">Bitte geben Sie zuerst einen Text ein.</span>';
+        return;
+      }
+
+      const lines = input.split('\n');
+      const finalLines = [];
+
+      for (let line of lines) {
+        const trimmed = line.trim();
+
+        // Keep empty lines
+        if (!trimmed) {
+          finalLines.push(line);
+          continue;
+        }
+
+        // --- ANALYSIS LOGIC (Preserved from original) ---
+
+        const semicolonCount = (trimmed.match(/;/g) || []).length;
+        const hasUrl = /https?:\/\//i.test(trimmed);
+        const endsWithCitationPattern = /(\d{2,4}|;|])\s*$/.test(trimmed);
+        const hasArxiv = /arXiv:/i.test(trimmed);
+
+        // Rule 1: Web citation (URL + min. 2 semicolons)
+        if (hasUrl && semicolonCount >= 2) continue;
+
+        // Rule 2: Book citation without URL (min. 4 semicolons)
+        if (semicolonCount >= 4) continue;
+
+        // Rule 3: Persistent leftovers (min. 3 semicolons AND typical end or arXiv)
+        if (semicolonCount >= 3 && (endsWithCitationPattern || hasArxiv)) continue;
+
+        // Keep line
+        finalLines.push(line);
+      }
+
+      let cleanedText = finalLines.join('\n');
+
+      // Reduce multiple newlines
+      cleanedText = cleanedText.replace(/\n{3,}/g, '\n\n');
+
+      // Calculate statistics
+      const originalWords = countWords(input);
+      const cleanedWords = countWords(cleanedText);
+      const percentage = (cleanedWords / 5000) * 100;
+
+      document.getElementById('originalWords').textContent = originalWords;
+      document.getElementById('cleanedWords').textContent = cleanedWords;
+      document.getElementById('finishedPercentage').textContent = `${percentage.toFixed(1)}%`;
+
+      // Update Output
+      outputEl.textContent = cleanedText;
+      outputEl.classList.remove('text-text/30', 'italic');
+
+      // Visual feedback
+      const copyBtn = document.getElementById('copyBtn');
+      copyBtn.classList.remove('opacity-50');
+    }
+
+    // Utility: Copy to Clipboard
+    async function copyToClipboard() {
+      const text = document.getElementById('outputText').textContent;
+      if (!text || text.includes('Ihr bereinigter Text')) return;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        const btn = document.getElementById('copyBtn');
+        const originalHtml = btn.innerHTML;
+
+        btn.innerHTML = '<i data-lucide="check" class="w-3 h-3"></i> Kopiert!';
+        lucide.createIcons();
+
+        setTimeout(() => {
+          btn.innerHTML = originalHtml;
+          lucide.createIcons();
+        }, 2000);
+      } catch (err) {
+        console.error('Failed to copy', err);
+      }
+    }
+
+    // Keyboard shortcut (Ctrl+Enter)
+    document.getElementById('inputText').addEventListener('keydown', function (e) {
+      if (e.ctrlKey && e.key === 'Enter') {
+        processText();
+      }
+    });
+  </script>
+</body>
+
+</html>
